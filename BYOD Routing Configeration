@@ -1,1 +1,90 @@
+Core-R1:
+enable
+configure terminal
+hostname Core-R1
+
+! 1. WAN Interface to Core-R2
+interface GigabitEthernet0/1
+ ip address 10.10.0.1 255.255.255.0
+ no shutdown
+ exit
+
+! 2. Enable Physical Interface to Room 1 (Switch0)
+interface GigabitEthernet0/0
+ no shutdown
+ exit
+
+! Subinterface for Room 1 (VLAN 50 - SERVERS)
+interface GigabitEthernet0/0.50
+ encapsulation dot1Q 50
+ ip address 192.168.10.1 255.255.255.0
+ exit
+
+! Subinterface for Room 3 (VLAN 10 - FACULTY)
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.20.1 255.255.255.0
+ ip helper-address 192.168.10.10
+ exit
+
+! 3. Interface & Subinterface for Room 4 (VLAN 20 - LIBRARY)
+interface GigabitEthernet0/2
+ no shutdown
+ exit
+
+interface GigabitEthernet0/2.20
+ encapsulation dot1Q 20
+ ip address 192.168.30.1 255.255.255.0
+ ip helper-address 192.168.10.10
+ exit
+
+! 4. OSPF Area 0 Routing
+router ospf 1
+ router-id 1.1.1.1
+ network 10.10.0.0 0.0.0.255 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+ network 192.168.20.0 0.0.0.255 area 0
+ network 192.168.30.0 0.0.0.255 area 0
+ exit
+Core-R2:
+enable
+configure terminal
+hostname Core-R2
+
+! 1. WAN Interface to Core-R1
+interface GigabitEthernet0/1
+ ip address 10.10.0.2 255.255.255.0
+ no shutdown
+ exit
+
+! 2. Interface & Subinterface for Room 2 (VLAN 40 - LABS)
+interface GigabitEthernet0/0
+ no shutdown
+ exit
+
+interface GigabitEthernet0/0.40
+ encapsulation dot1Q 40
+ ip address 192.168.50.1 255.255.255.0
+ ip helper-address 192.168.10.10
+ exit
+
+! 3. Interface & Subinterface for Room 5 (VLAN 30 - Guest WiFi)
+interface GigabitEthernet0/2
+ no shutdown
+ exit
+
+interface GigabitEthernet0/2.30
+ encapsulation dot1Q 30
+ ip address 192.168.40.1 255.255.255.0
+ ip helper-address 192.168.10.10
+ exit
+
+! 4. OSPF Area 0 Routing
+router ospf 1
+ router-id 2.2.2.2
+ network 10.10.0.0 0.0.0.255 area 0
+ network 192.168.40.0 0.0.0.255 area 0
+ network 192.168.50.0 0.0.0.255 area 0
+ exit
+
 
