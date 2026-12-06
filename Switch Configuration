@@ -1,0 +1,101 @@
+Switch 1:
+enable
+configure terminal
+hostname SW-admin
+
+vlan 10
+ name FACULTY
+vlan 50
+ name SERVERS
+ exit
+
+! Room 3 Faculty PC (Fa0/1) and Laptop (Fa0/3)
+interface range FastEthernet0/1 , FastEthernet0/3
+ switchport mode access
+ switchport access vlan 10
+ exit
+
+! Room 1 DHCP/DNS Server (Fa0/2)
+interface FastEthernet0/2
+ switchport mode access
+ switchport access vlan 50
+ exit
+
+! Trunk uplink to Core-R1 Gig0/0 (Fa0/4)
+interface FastEthernet0/4
+ switchport mode trunk
+ switchport trunk allowed vlan 10,50
+ exit
+
+
+
+Switch-2:
+enable
+configure terminal
+hostname SW-Library
+
+vlan 20
+ name LIBRARY
+ exit
+
+! Laptop1 (Fa0/1), Laptop2 (Fa0/2), PC3 (Fa0/3)
+interface range FastEthernet0/1 - 3
+ switchport mode access
+ switchport access vlan 20
+ exit
+
+! Trunk uplink to Core-R1 Gig0/2 on Fa0/4
+interface FastEthernet0/4
+ switchport mode trunk
+ switchport trunk allowed vlan 20
+ exit
+
+
+
+Switch-3:
+enable
+configure terminal
+hostname SW-Labs
+
+vlan 40
+ name LABS
+ exit
+
+! Laptop3 (Fa0/1), Laptop4 (Fa0/2), PC1 (Fa0/3), PC2 (Fa0/6)
+interface range FastEthernet0/1 - 3, FastEthernet0/6
+ switchport mode access
+ switchport access vlan 40
+ exit
+
+! Trunk uplink to Core-R2 Gig0/0 on Fa0/7
+interface FastEthernet0/7
+ switchport mode trunk
+ switchport trunk allowed vlan 40
+ exit
+
+end
+write memory
+
+
+
+Switch-4:
+enable
+configure terminal
+hostname SW-Guest
+
+vlan 30
+ name Guest_WiFi
+ exit
+
+! Access ports for PC6 (Fa0/2), PC5 (Fa0/3), and Laptop5 (Fa0/4)
+interface range FastEthernet0/2 - 4
+ switchport mode access
+ switchport access vlan 30
+ exit
+
+! Trunk uplink to Core-R2 Gig0/2
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 30
+ exit
+
